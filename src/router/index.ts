@@ -1,7 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import MainLayout from '../layout/MainLayout.vue'
-import TaskList from '../views/task/TaskList.vue'
-import HistoryList from '../views/history/HistoryList.vue'
 
 const routes = [
     {
@@ -11,14 +9,14 @@ const routes = [
         children: [
             {
                 path: 'tasks',
-                name: 'TaskList',
-                component: TaskList,
+                component: () => import('../views/TaskView.vue'),
+                name: 'Tasks',
                 meta: { title: '任务管理' }
             },
             {
                 path: 'history',
-                name: 'HistoryList',
-                component: HistoryList,
+                component: () => import('../views/HistoryView.vue'),
+                name: 'History',
                 meta: { title: '探测历史' }
             }
         ]

@@ -1,23 +1,21 @@
 <template>
   <el-container class="layout-container">
     <el-aside width="220px">
-      <div class="logo">
-        <h2>Kratos Probe</h2>
-      </div>
       <el-menu
-        :default-active="$route.path"
-        router
+        :default-active="activeMenu"
         class="el-menu-vertical"
-        background-color="#001529"
-        text-color="#fff"
-        active-text-color="#409EFF"
+        router
+        background-color="#304156"
+        text-color="#bfcbd9"
+        active-text-color="#409eff"
       >
+        <div class="logo">Kratos Probe</div>
         <el-menu-item index="/tasks">
           <el-icon><List /></el-icon>
           <span>任务管理</span>
         </el-menu-item>
         <el-menu-item index="/history">
-          <el-icon><TrendCharts /></el-icon>
+          <el-icon><Timer /></el-icon>
           <span>探测历史</span>
         </el-menu-item>
       </el-menu>
@@ -36,35 +34,49 @@
 </template>
 
 <script setup lang="ts">
-// Layout logic
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { List, Timer } from '@element-plus/icons-vue'
+
+const route = useRoute()
+const activeMenu = computed(() => route.path)
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .layout-container {
   height: 100vh;
 }
+
 .el-aside {
-  background-color: #001529;
-  color: #fff;
+  background-color: #304156;
+  color: #333;
+  .logo {
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    border-bottom: 1px solid #1f2d3d;
+  }
 }
-.logo {
-  height: 60px;
-  line-height: 60px;
-  text-align: center;
-  background-color: #002140;
+
+.el-menu {
+  border-right: none;
 }
-.logo h2 {
-  margin: 0;
-  color: #fff;
-  font-size: 18px;
-}
+
 .el-header {
   background-color: #fff;
+  color: #333;
+  line-height: 60px;
   border-bottom: 1px solid #e6e6e6;
-  display: flex;
-  align-items: center;
-  padding: 0 20px;
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
+
 .el-main {
   background-color: #f0f2f5;
   padding: 20px;
