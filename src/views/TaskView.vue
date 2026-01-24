@@ -113,9 +113,30 @@
             <el-option label="Email" value="email" />
           </el-select>
         </el-form-item>
-        <el-form-item label="配置(JSON)">
-          <el-input v-model="tempRule.channelConfig" type="textarea" :rows="3" />
-        </el-form-item>
+        
+        <!-- 动态配置表单 -->
+        <template v-if="tempRule.channelType === 'webhook'">
+          <el-form-item label="URL">
+            <el-input v-model="webhookConfig.url" />
+          </el-form-item>
+          <el-form-item label="Secret">
+            <el-input v-model="webhookConfig.secret" />
+          </el-form-item>
+        </template>
+        
+        <template v-else-if="tempRule.channelType === 'email'">
+          <el-form-item label="收件人">
+            <el-select
+              v-model="emailConfig.to"
+              multiple
+              filterable
+              allow-create
+              default-first-option
+              placeholder="输入邮箱并回车"
+            />
+          </el-form-item>
+        </template>
+
         <el-form-item label="启用">
           <el-switch v-model="tempRule.isEnabled" :active-value="1" :inactive-value="0" />
         </el-form-item>
@@ -130,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { Search, Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listTasks, createTask, updateTask, deleteTask, listAlertRules, createAlertRule, updateAlertRule, deleteAlertRule, type Task, type AlertRule } from '../api/manager'
@@ -241,6 +262,35 @@ const tempRule = reactive<AlertRule>({
   isEnabled: 1
 })
 
+// Dynamic Config State
+const webhookConfig = reactive({
+  url: '',
+  secret: ''
+})
+const emailConfig = reactive({
+  to: [] as string[]
+})
+
+// 解析配置到临时对象
+const parseConfig = () => {
+  try {
+    const config = JSON.parse(tempRule.channelConfig || '{}')
+    if (tempRule.channelType === 'webhook') {
+      webhookConfig.url = config.url || ''
+      webhookConfig.secret = config.secret || ''
+    } else if (tempRule.channelType === 'email') {
+      emailConfig.to = config.to || []
+    }
+  } catch (e) {
+    console.error('Parse config failed', e)
+  }
+}
+
+watch(() => tempRule.channelType, () => {
+  // 切换类型时清空或重置
+  // 这里简化处理，不保留切换前的数据
+})
+
 const handleAlertRules = async (row: Task) => {
   if (!row.id) return
   currentTaskId.value = row.id
@@ -262,17 +312,30 @@ const handleAddRule = () => {
   tempRule.channelConfig = '{}'
   tempRule.isEnabled = 1
   
+  // Reset dynamic config
+  webhookConfig.url = ''
+  webhookConfig.secret = ''
+  emailConfig.to = []
+
   ruleDialogStatus.value = 'create'
   ruleFormVisible.value = true
 }
 
 const handleEditRule = (row: AlertRule) => {
   Object.assign(tempRule, row)
+  parseConfig() // 解析已有配置
   ruleDialogStatus.value = 'update'
   ruleFormVisible.value = true
 }
 
 const submitRule = async () => {
+  // 组装 Config
+  if (tempRule.channelType === 'webhook') {
+    tempRule.channelConfig = JSON.stringify(webhookConfig)
+  } else if (tempRule.channelType === 'email') {
+    tempRule.channelConfig = JSON.stringify(emailConfig)
+  }
+
   if (ruleDialogStatus.value === 'create') {
     await createAlertRule(tempRule)
   } else {
